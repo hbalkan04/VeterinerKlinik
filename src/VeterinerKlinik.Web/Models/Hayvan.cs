@@ -23,9 +23,14 @@ public class Hayvan
     [Display(Name = "Doğum Tarihi")]
     public DateTime? DogumTarihi { get; set; }
 
+    [Range(0.01, 200, ErrorMessage = "Kilo 0,01 ile 200 kg arasında olmalıdır.")]
+    [Display(Name = "Kilo (kg)")]
+    public decimal? Kilo { get; set; }
+
     [Display(Name = "Sahip")]
     public int SahipId { get; set; }
     public Sahip? Sahip { get; set; }
 
     public ICollection<Randevu> Randevular { get; set; } = new List<Randevu>();
+    public ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
 }

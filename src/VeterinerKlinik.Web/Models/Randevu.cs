@@ -7,6 +7,8 @@ public enum RandevuDurumu
     Bekliyor,
     [Display(Name = "Onaylandı")]
     Onaylandi,
+    [Display(Name = "Reddedildi")]
+    Reddedildi,
     [Display(Name = "Tamamlandı")]
     Tamamlandi,
     [Display(Name = "İptal Edildi")]
@@ -25,6 +27,10 @@ public class Randevu
     public int VeterinerId { get; set; }
     public Veteriner? Veteriner { get; set; }
 
+    [Display(Name = "Hizmet")]
+    public int HizmetId { get; set; }
+    public Hizmet? Hizmet { get; set; }
+
     [Required(ErrorMessage = "Randevu tarihi zorunludur.")]
     [DataType(DataType.DateTime)]
     [Display(Name = "Randevu Tarihi")]
@@ -33,6 +39,10 @@ public class Randevu
     [StringLength(500)]
     [Display(Name = "Açıklama")]
     public string? Aciklama { get; set; }
+
+    [StringLength(2000)]
+    [Display(Name = "Muayene Notu")]
+    public string? MuayeneNotu { get; set; }
 
     [Display(Name = "Durum")]
     public RandevuDurumu Durum { get; set; } = RandevuDurumu.Bekliyor;
