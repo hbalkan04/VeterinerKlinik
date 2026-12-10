@@ -8,16 +8,19 @@ src/
     Models/                 Sahip, Hayvan, Veteriner, Randevu
     Controllers/            (sonraki adım)
     Views/                  (sonraki adım)
-    Data/                   EF Core DbContext (sonraki adım)
+    Data/                   EF Core DbContext
   VeterinerKlinik.Mcp/      MCP sunucusu (sonraki adım)
 ```
 
 ## Adımlar
 - [x] Proje iskeleti ve .editorconfig
 - [x] Model taslakları
-- [ ] EF Core DbContext, ilişkiler ve ilk migration
+- [x] Model doğrulamaları, Hizmet ve AsiKaydi modelleri
+- [x] EF Core (SQLite) DbContext ve ilişkiler
+- [ ] Identity (Admin / Veteriner / Üye rolleri) ve ilk migration
 - [ ] Sahip / Hayvan / Veteriner CRUD sayfaları
 - [ ] Randevu oluşturma, çakışma kontrolü ve durum yönetimi
-- [ ] Kimlik doğrulama ve admin paneli
+- [ ] Admin paneli
+- [ ] REST API (DTO + LINQ filtreleme) ve servis katmanı
 - [ ] MCP sunucusu (randevu sorgulama/oluşturma araçları)
-- [ ] Arayüz düzenlemeleri ve son testler
+- [ ] Arayüz düzenlemeleri, son testler ve README raporu

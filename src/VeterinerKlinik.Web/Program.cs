@@ -1,4 +1,10 @@
+using Microsoft.EntityFrameworkCore;
+using VeterinerKlinik.Web.Data;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<VeterinerKlinikDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("VeterinerKlinik")));
 
 builder.Services.AddControllersWithViews();
 
