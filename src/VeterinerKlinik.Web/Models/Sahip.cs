@@ -21,5 +21,9 @@ public class Sahip
     [Display(Name = "E-posta")]
     public string? Email { get; set; }
 
+    // Üye olarak kayıt olan kullanıcının hesabı
+    public string? KullaniciId { get; set; }
+    public Kullanici? Kullanici { get; set; }
+
     public ICollection<Hayvan> Hayvanlar { get; set; } = new List<Hayvan>();
 }

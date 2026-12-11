@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Web.Models;
 
 namespace VeterinerKlinik.Web.Data;
 
-public class VeterinerKlinikDbContext : DbContext
+public class VeterinerKlinikDbContext : IdentityDbContext<Kullanici>
 {
     public VeterinerKlinikDbContext(DbContextOptions<VeterinerKlinikDbContext> options)
         : base(options)
@@ -19,7 +20,25 @@ public class VeterinerKlinikDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Identity tablolarının (AspNetUsers, AspNetRoles...) ayarları için şart
         base.OnModelCreating(modelBuilder);
+
+        // Bir kullanıcı en fazla bir sahip / bir veteriner kaydına bağlanır
+        modelBuilder.Entity<Sahip>(e =>
+        {
+            e.HasOne(s => s.Kullanici)
+                .WithOne()
+                .HasForeignKey<Sahip>(s => s.KullaniciId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<Veteriner>(e =>
+        {
+            e.HasOne(v => v.Kullanici)
+                .WithOne()
+                .HasForeignKey<Veteriner>(v => v.KullaniciId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
 
         modelBuilder.Entity<Hayvan>(e =>
         {

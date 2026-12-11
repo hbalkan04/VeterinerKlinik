@@ -15,5 +15,9 @@ public class Veteriner
     [Display(Name = "Uzmanlık")]
     public string? Uzmanlik { get; set; }
 
+    // Veterinerin giriş yaptığı hesap (Veteriner rolünde)
+    public string? KullaniciId { get; set; }
+    public Kullanici? Kullanici { get; set; }
+
     public ICollection<Randevu> Randevular { get; set; } = new List<Randevu>();
 }
