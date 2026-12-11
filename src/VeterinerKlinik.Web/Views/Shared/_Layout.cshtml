@@ -1,0 +1,70 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<Kullanici> GirisYonetici
+@inject UserManager<Kullanici> KullaniciYonetici
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Veteriner Klinik</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success mb-4">
+        <div class="container">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">🐾 Veteriner Klinik</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="anaMenu">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    @if (GirisYonetici.IsSignedIn(User))
+                    {
+                        var kullanici = await KullaniciYonetici.GetUserAsync(User);
+                        <li class="nav-item">
+                            <span class="navbar-text me-3">@kullanici?.AdSoyad</span>
+                        </li>
+                        <li class="nav-item">
+                            <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-light btn-sm">Çıkış</button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Hesap" asp-action="Giris">Giriş</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container flex-grow-1">
+        @if (TempData["Mesaj"] is string mesaj)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @mesaj
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="border-top py-3 mt-4 text-muted small">
+        <div class="container">&copy; @DateTime.Now.Year Veteriner Klinik - Web Programlama Proje Ödevi</div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

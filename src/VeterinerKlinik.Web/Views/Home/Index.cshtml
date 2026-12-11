@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+<div class="p-5 mb-4 bg-light rounded-3">
+    <h1 class="display-5 fw-bold">Veteriner Kliniği Randevu Sistemi</h1>
+    <p class="fs-5">Evcil dostlarınız için muayene, aşı ve tedavi randevularınızı çevrim içi oluşturun.</p>
+    @if (!User.Identity?.IsAuthenticated ?? true)
+    {
+        <a class="btn btn-success btn-lg" asp-controller="Hesap" asp-action="Kayit">Hemen Kayıt Ol</a>
+        <a class="btn btn-outline-success btn-lg ms-2" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+    }
+    else
+    {
+        <p class="mb-0">Hoş geldiniz! Rolünüz:
+            @if (User.IsInRole(Roller.Admin)) { <span class="badge bg-danger">Admin</span> }
+            else if (User.IsInRole(Roller.Veteriner)) { <span class="badge bg-primary">Veteriner</span> }
+            else { <span class="badge bg-secondary">Üye</span> }
+        </p>
+    }
+</div>
