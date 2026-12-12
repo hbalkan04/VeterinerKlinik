@@ -1,0 +1,40 @@
+@model VeterinerEkleViewModel
+@{
+    ViewData["Title"] = "Yeni Veteriner";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h2 class="mb-4">Yeni Veteriner</h2>
+        <form asp-action="Ekle" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="AdSoyad" class="form-label"></label>
+                <input asp-for="AdSoyad" class="form-control" placeholder="Dr. ..." />
+                <span asp-validation-for="AdSoyad" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Uzmanlik" class="form-label"></label>
+                <input asp-for="Uzmanlik" class="form-control" />
+                <span asp-validation-for="Uzmanlik" class="text-danger"></span>
+            </div>
+            <hr />
+            <p class="text-muted small">Veteriner bu bilgilerle sisteme giriş yapacak.</p>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Sifre" class="form-label"></label>
+                <input asp-for="Sifre" class="form-control" />
+                <span asp-validation-for="Sifre" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

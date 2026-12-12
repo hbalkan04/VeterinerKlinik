@@ -1,0 +1,33 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Veteriner Sil";
+    var randevuSayisi = (int)(ViewBag.RandevuSayisi ?? 0);
+}
+<h2>Veteriner Sil</h2>
+<div class="card my-3" style="max-width: 32rem;">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.AdSoyad)</dt>
+            <dd class="col-sm-8">@Model.AdSoyad</dd>
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Uzmanlik)</dt>
+            <dd class="col-sm-8">@(Model.Uzmanlik ?? "-")</dd>
+            <dt class="col-sm-4">E-posta</dt>
+            <dd class="col-sm-8">@(Model.Kullanici?.Email ?? "-")</dd>
+        </dl>
+    </div>
+</div>
+
+@if (randevuSayisi > 0)
+{
+    <div class="alert alert-warning">Bu veterinerin @randevuSayisi randevusu var, bu yüzden silinemez.</div>
+    <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+}
+else
+{
+    <p>Veteriner ve giriş hesabı silinecek. Emin misiniz?</p>
+    <form asp-action="Sil" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Evet, Sil</button>
+        <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+    </form>
+}

@@ -1,0 +1,50 @@
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Veterinerler";
+    var admin = User.IsInRole(Roller.Admin);
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Veterinerlerimiz</h2>
+    @if (admin)
+    {
+        <a asp-action="Ekle" class="btn btn-success">+ Yeni Veteriner</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Henüz veteriner eklenmemiş.</div>
+}
+else
+{
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-success">
+            <tr>
+                <th>@Html.DisplayNameFor(m => m[0].AdSoyad)</th>
+                <th>@Html.DisplayNameFor(m => m[0].Uzmanlik)</th>
+                @if (admin)
+                {
+                    <th>Giriş E-postası</th>
+                    <th></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                <tr>
+                    <td>@v.AdSoyad</td>
+                    <td>@(v.Uzmanlik ?? "-")</td>
+                    @if (admin)
+                    {
+                        <td>@(v.Kullanici?.Email ?? "-")</td>
+                        <td class="text-end">
+                            <a asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Sil" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
