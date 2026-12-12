@@ -1,0 +1,24 @@
+@model AsiKaydi
+@{
+    ViewData["Title"] = "Aşı Kaydını Düzenle";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h2 class="mb-4">Aşı Kaydını Düzenle</h2>
+        <form asp-action="Duzenle" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label class="form-label">Hayvan</label>
+                <input class="form-control" value="@Model.Hayvan?.Ad (@Model.Hayvan?.Tur)" disabled />
+            </div>
+            <partial name="_Tarihler" model="Model" />
+            <button type="submit" class="btn btn-success">Güncelle</button>
+            <a asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@Model.HayvanId" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

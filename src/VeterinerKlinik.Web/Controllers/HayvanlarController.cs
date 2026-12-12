@@ -45,6 +45,7 @@ public class HayvanlarController : Controller
         var hayvan = await _db.Hayvanlar
             .AsNoTracking()
             .Include(h => h.Sahip)
+            .Include(h => h.AsiKayitlari.OrderByDescending(a => a.YapilmaTarihi))
             .FirstOrDefaultAsync(h => h.Id == id);
 
         if (hayvan is null)

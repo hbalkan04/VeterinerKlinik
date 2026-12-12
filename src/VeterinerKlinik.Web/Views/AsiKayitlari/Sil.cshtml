@@ -1,0 +1,22 @@
+@model AsiKaydi
+@{
+    ViewData["Title"] = "Aşı Kaydını Sil";
+}
+<h2>Aşı Kaydını Sil</h2>
+<div class="card my-3" style="max-width: 32rem;">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-5">@Html.DisplayNameFor(m => m.Hayvan)</dt>
+            <dd class="col-sm-7">@Model.Hayvan?.Ad</dd>
+            <dt class="col-sm-5">@Html.DisplayNameFor(m => m.AsiAdi)</dt>
+            <dd class="col-sm-7">@Model.AsiAdi</dd>
+            <dt class="col-sm-5">@Html.DisplayNameFor(m => m.YapilmaTarihi)</dt>
+            <dd class="col-sm-7">@Model.YapilmaTarihi.ToString("dd.MM.yyyy")</dd>
+        </dl>
+    </div>
+</div>
+<form asp-action="Sil" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@Model.HayvanId" class="btn btn-secondary">Vazgeç</a>
+</form>

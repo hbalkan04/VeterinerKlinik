@@ -1,0 +1,53 @@
+@model List<AsiKaydi>
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+    var yaklasan = ViewData["Yaklasan"] is true;
+    var personel = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Aşı Kayıtları</h2>
+    @if (personel)
+    {
+        <a asp-action="Ekle" class="btn btn-success">+ Aşı Kaydı</a>
+    }
+</div>
+
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(yaklasan ? "" : "active")" asp-action="Index">Tümü</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(yaklasan ? "active" : "")" asp-action="Index" asp-route-yaklasan="true">Yaklaşan Dozlar (30 gün)</a>
+    </li>
+</ul>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Kayıt bulunamadı.</div>
+}
+else
+{
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-success">
+            <tr>
+                <th>@Html.DisplayNameFor(m => m[0].Hayvan)</th>
+                @if (personel) { <th>Sahip</th> }
+                <th>@Html.DisplayNameFor(m => m[0].AsiAdi)</th>
+                <th>@Html.DisplayNameFor(m => m[0].YapilmaTarihi)</th>
+                <th>@Html.DisplayNameFor(m => m[0].SonrakiDozTarihi)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td><a asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@a.HayvanId">@a.Hayvan?.Ad</a></td>
+                    @if (personel) { <td>@a.Hayvan?.Sahip?.AdSoyad</td> }
+                    <td>@a.AsiAdi</td>
+                    <td>@a.YapilmaTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
