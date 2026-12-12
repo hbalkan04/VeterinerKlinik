@@ -27,6 +27,7 @@ public class Hayvan
     [Display(Name = "Kilo (kg)")]
     public decimal? Kilo { get; set; }
 
+    [Required(ErrorMessage = "Sahip seçimi zorunludur.")]
     [Display(Name = "Sahip")]
     public int SahipId { get; set; }
     public Sahip? Sahip { get; set; }

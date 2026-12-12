@@ -1,0 +1,19 @@
+@model Hayvan
+@{
+    ViewData["Title"] = "Hayvanı Düzenle";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h2 class="mb-4">Hayvanı Düzenle</h2>
+        <form asp-action="Duzenle" method="post">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_Form" model="Model" />
+            <button type="submit" class="btn btn-success">Güncelle</button>
+            <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

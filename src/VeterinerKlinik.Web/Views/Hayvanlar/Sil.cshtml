@@ -1,0 +1,23 @@
+@model Hayvan
+@{
+    ViewData["Title"] = "Hayvanı Sil";
+}
+<h2>Hayvanı Sil</h2>
+<div class="card my-3" style="max-width: 32rem;">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Ad)</dt>
+            <dd class="col-sm-8">@Model.Ad</dd>
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Tur)</dt>
+            <dd class="col-sm-8">@Model.Tur</dd>
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Sahip)</dt>
+            <dd class="col-sm-8">@Model.Sahip?.AdSoyad</dd>
+        </dl>
+    </div>
+</div>
+<div class="alert alert-warning">Hayvana ait randevu ve aşı kayıtları da silinecek.</div>
+<form asp-action="Sil" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+</form>

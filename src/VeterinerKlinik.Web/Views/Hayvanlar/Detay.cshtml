@@ -1,0 +1,31 @@
+@model Hayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    var yonetebilir = ViewData["Yonetebilir"] is true;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">@Model.Ad <small class="text-muted fs-5">@Model.Tur</small></h2>
+    <div>
+        @if (yonetebilir)
+        {
+            <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
+            <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+        }
+        <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Irk)</dt>
+            <dd class="col-sm-9">@(Model.Irk ?? "-")</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.DogumTarihi)</dt>
+            <dd class="col-sm-9">@(Model.DogumTarihi?.ToString("dd.MM.yyyy") ?? "-")</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Kilo)</dt>
+            <dd class="col-sm-9">@(Model.Kilo?.ToString("0.##") ?? "-")</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Sahip)</dt>
+            <dd class="col-sm-9">@Model.Sahip?.AdSoyad (@Model.Sahip?.Telefon)</dd>
+        </dl>
+    </div>
+</div>

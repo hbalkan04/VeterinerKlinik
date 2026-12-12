@@ -1,0 +1,60 @@
+@model List<Hayvan>
+@{
+    var personel = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    ViewData["Title"] = personel ? "Hayvanlar" : "Hayvanlarım";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">@ViewData["Title"]</h2>
+    @if (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Uye))
+    {
+        <a asp-action="Ekle" class="btn btn-success">+ Yeni Hayvan</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-6 col-md-4">
+        <input name="ara" value="@ViewData["Ara"]" class="form-control" placeholder="Ad, tür veya sahip ara" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-success">Ara</button>
+        @if (ViewData["Ara"] is string { Length: > 0 })
+        {
+            <a asp-action="Index" class="btn btn-link">Temizle</a>
+        }
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Kayıtlı hayvan bulunamadı.</div>
+}
+else
+{
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-success">
+            <tr>
+                <th>@Html.DisplayNameFor(m => m[0].Ad)</th>
+                <th>@Html.DisplayNameFor(m => m[0].Tur)</th>
+                <th>@Html.DisplayNameFor(m => m[0].Irk)</th>
+                <th>@Html.DisplayNameFor(m => m[0].Kilo)</th>
+                @if (personel) { <th>@Html.DisplayNameFor(m => m[0].Sahip)</th> }
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var h in Model)
+            {
+                <tr>
+                    <td>@h.Ad</td>
+                    <td>@h.Tur</td>
+                    <td>@(h.Irk ?? "-")</td>
+                    <td>@(h.Kilo?.ToString("0.##") ?? "-")</td>
+                    @if (personel) { <td>@h.Sahip?.AdSoyad</td> }
+                    <td class="text-end">
+                        <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-outline-success">Detay</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

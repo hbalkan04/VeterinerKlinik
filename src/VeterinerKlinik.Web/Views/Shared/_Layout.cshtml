@@ -27,6 +27,14 @@
                     <li class="nav-item">
                         <a class="nav-link" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
                     </li>
+                    @if (GirisYonetici.IsSignedIn(User))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Hayvanlar" asp-action="Index">
+                                @(User.IsInRole(Roller.Uye) ? "Hayvanlarım" : "Hayvanlar")
+                            </a>
+                        </li>
+                    }
                 </ul>
                 <ul class="navbar-nav">
                     @if (GirisYonetici.IsSignedIn(User))
