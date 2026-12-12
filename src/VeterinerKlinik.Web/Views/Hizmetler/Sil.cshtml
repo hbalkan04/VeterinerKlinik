@@ -1,0 +1,33 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmeti Sil";
+    var randevuSayisi = (int)(ViewBag.RandevuSayisi ?? 0);
+}
+<h2>Hizmeti Sil</h2>
+<div class="card my-3" style="max-width: 32rem;">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Ad)</dt>
+            <dd class="col-sm-8">@Model.Ad</dd>
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.SureDakika)</dt>
+            <dd class="col-sm-8">@Model.SureDakika dk</dd>
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Ucret)</dt>
+            <dd class="col-sm-8">@Model.Ucret.ToString("N2") ₺</dd>
+        </dl>
+    </div>
+</div>
+
+@if (randevuSayisi > 0)
+{
+    <div class="alert alert-warning">Bu hizmete ait @randevuSayisi randevu var, bu yüzden silinemez.</div>
+    <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+}
+else
+{
+    <p>Bu hizmeti silmek istediğinize emin misiniz?</p>
+    <form asp-action="Sil" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Evet, Sil</button>
+        <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+    </form>
+}
