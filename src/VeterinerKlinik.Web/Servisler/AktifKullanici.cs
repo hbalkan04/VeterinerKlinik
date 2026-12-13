@@ -44,6 +44,38 @@ public class AktifKullanici
         return _sahipId;
     }
 
+    // Giriş yapan veterinerin Veteriner kaydı (veteriner değilse null)
+    public async Task<int?> VeterinerIdAsync()
+    {
+        if (!VeterinerMi || Id is null)
+            return null;
+        var id = Id;
+        return await _db.Veterinerler
+            .Where(v => v.KullaniciId == id)
+            .Select(v => (int?)v.Id)
+            .FirstOrDefaultAsync();
+    }
+
+    // Kullanıcının görebileceği randevular: üye kendi hayvanlarınınkini, personel hepsini
+    public IQueryable<Randevu> ErisilebilirRandevular()
+    {
+        var sorgu = _db.Randevular.AsQueryable();
+        if (PersonelMi)
+            return sorgu;
+
+        var id = Id;
+        return sorgu.Where(r => r.Hayvan!.Sahip!.KullaniciId == id);
+    }
+
+    // Onay/red ve muayene notu: Admin her randevuda, veteriner sadece kendi randevusunda
+    public async Task<bool> RandevuyuYurutebilirMiAsync(Randevu randevu)
+    {
+        if (AdminMi)
+            return true;
+        var veterinerId = await VeterinerIdAsync();
+        return veterinerId is not null && randevu.VeterinerId == veterinerId;
+    }
+
     // Kullanıcının görebileceği hayvanlar (listeleme sorgularında kullanılır)
     public IQueryable<Hayvan> ErisilebilirHayvanlar()
     {

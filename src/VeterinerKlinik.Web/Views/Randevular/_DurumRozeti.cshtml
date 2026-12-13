@@ -1,0 +1,12 @@
+@model RandevuDurumu
+@{
+    var (renk, metin) = Model switch
+    {
+        RandevuDurumu.Bekliyor => ("bg-warning text-dark", "Bekliyor"),
+        RandevuDurumu.Onaylandi => ("bg-primary", "Onaylandı"),
+        RandevuDurumu.Reddedildi => ("bg-danger", "Reddedildi"),
+        RandevuDurumu.Tamamlandi => ("bg-success", "Tamamlandı"),
+        _ => ("bg-secondary", "İptal Edildi")
+    };
+}
+<span class="badge @renk">@metin</span>

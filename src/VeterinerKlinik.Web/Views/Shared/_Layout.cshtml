@@ -37,6 +37,11 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="AsiKayitlari" asp-action="Index">Aşılar</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Randevular" asp-action="Index">
+                                @(User.IsInRole(Roller.Uye) ? "Randevularım" : "Randevular")
+                            </a>
+                        </li>
                     }
                 </ul>
                 <ul class="navbar-nav">

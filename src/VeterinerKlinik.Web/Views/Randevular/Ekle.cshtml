@@ -1,0 +1,94 @@
+@model RandevuEkleViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h2 class="mb-4">Randevu Al</h2>
+        <form asp-action="Ekle" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" ></div>
+            <div class="mb-3">
+                <label asp-for="HayvanId" class="form-label"></label>
+                <select asp-for="HayvanId" asp-items="ViewBag.Hayvanlar" class="form-select">
+                    <option value="">-- Hayvan seçin --</option>
+                </select>
+                <span asp-validation-for="HayvanId" class="text-danger"></span>
+                @if (((SelectList)ViewBag.Hayvanlar).Count() == 0)
+                {
+                    <div class="form-text">Önce <a asp-controller="Hayvanlar" asp-action="Ekle">hayvan ekleyin</a>.</div>
+                }
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="HizmetId" class="form-label"></label>
+                    <select asp-for="HizmetId" asp-items="ViewBag.Hizmetler" class="form-select saat-etkileyen">
+                        <option value="">-- Hizmet seçin --</option>
+                    </select>
+                    <span asp-validation-for="HizmetId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="VeterinerId" class="form-label"></label>
+                    <select asp-for="VeterinerId" asp-items="ViewBag.Veterinerler" class="form-select saat-etkileyen">
+                        <option value="">-- Veteriner seçin --</option>
+                    </select>
+                    <span asp-validation-for="VeterinerId" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Gun" class="form-label"></label>
+                    <input asp-for="Gun" class="form-control saat-etkileyen" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="Gun" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Saat" class="form-label"></label>
+                    <select asp-for="Saat" class="form-select">
+                        @if (!string.IsNullOrEmpty(Model.Saat))
+                        {
+                            <option value="@Model.Saat" selected>@Model.Saat</option>
+                        }
+                        else
+                        {
+                            <option value="">Önce hizmet, veteriner ve gün seçin</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Saat" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Aciklama" class="form-label"></label>
+                <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Aciklama" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-success">Randevu Talebi Gönder</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Hizmet, veteriner veya gün değişince o güne ait boş saatleri sunucudan getir
+        const saatSecimi = document.getElementById('Saat');
+        async function saatleriYukle() {
+            const hizmet = document.getElementById('HizmetId').value;
+            const veteriner = document.getElementById('VeterinerId').value;
+            const gun = document.getElementById('Gun').value;
+            if (!hizmet || !veteriner || !gun) return;
+
+            const onceki = saatSecimi.value;
+            const yanit = await fetch(`@Url.Action("BosSaatler")?veterinerId=${veteriner}&hizmetId=${hizmet}&gun=${gun}`);
+            const saatler = await yanit.json();
+            saatSecimi.innerHTML = '';
+            if (saatler.length === 0) {
+                saatSecimi.add(new Option('Bu gün için boş saat yok', ''));
+                return;
+            }
+            saatSecimi.add(new Option('-- Saat seçin --', ''));
+            saatler.forEach(s => saatSecimi.add(new Option(s, s, false, s === onceki)));
+        }
+        document.querySelectorAll('.saat-etkileyen').forEach(e => e.addEventListener('change', saatleriYukle));
+        saatleriYukle();
+    </script>
+}
