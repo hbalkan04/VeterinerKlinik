@@ -45,6 +45,12 @@
                     }
                 </ul>
                 <ul class="navbar-nav">
+                    @if (User.IsInRole(Roller.Admin))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold" asp-controller="Admin" asp-action="Index">Yönetim Paneli</a>
+                        </li>
+                    }
                     @if (GirisYonetici.IsSignedIn(User))
                     {
                         var kullanici = await KullaniciYonetici.GetUserAsync(User);
