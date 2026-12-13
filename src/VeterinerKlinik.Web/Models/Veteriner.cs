@@ -20,4 +20,5 @@ public class Veteriner
     public Kullanici? Kullanici { get; set; }
 
     public ICollection<Randevu> Randevular { get; set; } = new List<Randevu>();
+    public ICollection<VeterinerMusaitlik> Musaitlikler { get; set; } = new List<VeterinerMusaitlik>();
 }

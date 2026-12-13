@@ -17,6 +17,7 @@ public class VeterinerKlinikDbContext : IdentityDbContext<Kullanici>
     public DbSet<Hizmet> Hizmetler => Set<Hizmet>();
     public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
     public DbSet<Randevu> Randevular => Set<Randevu>();
+    public DbSet<VeterinerMusaitlik> VeterinerMusaitlikleri => Set<VeterinerMusaitlik>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -55,6 +56,16 @@ public class VeterinerKlinikDbContext : IdentityDbContext<Kullanici>
                 .WithMany(h => h.AsiKayitlari)
                 .HasForeignKey(a => a.HayvanId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<VeterinerMusaitlik>(e =>
+        {
+            e.Property(m => m.Gun).HasConversion<string>().HasMaxLength(10);
+            e.HasOne(m => m.Veteriner)
+                .WithMany(v => v.Musaitlikler)
+                .HasForeignKey(m => m.VeterinerId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(m => new { m.VeterinerId, m.Gun });
         });
 
         modelBuilder.Entity<Hizmet>(e =>

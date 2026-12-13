@@ -60,12 +60,17 @@ public class VeterinerlerController : Controller
 
         await _kullaniciYonetici.AddToRoleAsync(kullanici, Roller.Veteriner);
 
-        _db.Veterinerler.Add(new Veteriner
+        var veteriner = new Veteriner
         {
             AdSoyad = model.AdSoyad,
             Uzmanlik = model.Uzmanlik,
             KullaniciId = kullanici.Id
-        });
+        };
+        _db.Veterinerler.Add(veteriner);
+        await _db.SaveChangesAsync();
+
+        // Yeni veteriner varsayılan çalışma programıyla başlar
+        _db.VeterinerMusaitlikleri.AddRange(VeriTohumu.VarsayilanProgram(veteriner.Id));
         await _db.SaveChangesAsync();
 
         TempData["Mesaj"] = $"{model.AdSoyad} eklendi. Giriş: {model.Email}";

@@ -47,6 +47,27 @@ public static class VeriTohumu
         }
 
         await db.SaveChangesAsync();
+
+        // Çalışma saati girilmemiş veterinerlere varsayılan program
+        var programsizlar = await db.Veterinerler
+            .Where(v => !v.Musaitlikler.Any())
+            .ToListAsync();
+        foreach (var vet in programsizlar)
+            db.VeterinerMusaitlikleri.AddRange(VarsayilanProgram(vet.Id));
+
+        await db.SaveChangesAsync();
+    }
+
+    // Hafta içi 09:00-12:30 ve 13:30-17:30, cumartesi 10:00-14:00
+    public static IEnumerable<VeterinerMusaitlik> VarsayilanProgram(int veterinerId)
+    {
+        var haftaIci = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday };
+        foreach (var gun in haftaIci)
+        {
+            yield return new VeterinerMusaitlik { VeterinerId = veterinerId, Gun = gun, Baslangic = new(9, 0, 0), Bitis = new(12, 30, 0) };
+            yield return new VeterinerMusaitlik { VeterinerId = veterinerId, Gun = gun, Baslangic = new(13, 30, 0), Bitis = new(17, 30, 0) };
+        }
+        yield return new VeterinerMusaitlik { VeterinerId = veterinerId, Gun = DayOfWeek.Saturday, Baslangic = new(10, 0, 0), Bitis = new(14, 0, 0) };
     }
 
     private static async Task<Kullanici> KullaniciEkleAsync(

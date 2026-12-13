@@ -400,6 +400,33 @@ namespace VeterinerKlinik.Web.Data.Migrations
                     b.ToTable("Veterinerler");
                 });
 
+            modelBuilder.Entity("VeterinerKlinik.Web.Models.VeterinerMusaitlik", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeSpan>("Baslangic")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeSpan>("Bitis")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Gun")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VeterinerId", "Gun");
+
+                    b.ToTable("VeterinerMusaitlikleri");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -520,6 +547,17 @@ namespace VeterinerKlinik.Web.Data.Migrations
                     b.Navigation("Kullanici");
                 });
 
+            modelBuilder.Entity("VeterinerKlinik.Web.Models.VeterinerMusaitlik", b =>
+                {
+                    b.HasOne("VeterinerKlinik.Web.Models.Veteriner", "Veteriner")
+                        .WithMany("Musaitlikler")
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Veteriner");
+                });
+
             modelBuilder.Entity("VeterinerKlinik.Web.Models.Hayvan", b =>
                 {
                     b.Navigation("AsiKayitlari");
@@ -539,6 +577,8 @@ namespace VeterinerKlinik.Web.Data.Migrations
 
             modelBuilder.Entity("VeterinerKlinik.Web.Models.Veteriner", b =>
                 {
+                    b.Navigation("Musaitlikler");
+
                     b.Navigation("Randevular");
                 });
 #pragma warning restore 612, 618

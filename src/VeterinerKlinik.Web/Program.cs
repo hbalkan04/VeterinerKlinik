@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using VeterinerKlinik.Web.Ayarlar;
 using VeterinerKlinik.Web.Data;
 using VeterinerKlinik.Web.Models;
 using VeterinerKlinik.Web.Servisler;
@@ -30,6 +31,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 });
+
+builder.Services.Configure<KlinikAyarlari>(builder.Configuration.GetSection(KlinikAyarlari.Bolum));
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
