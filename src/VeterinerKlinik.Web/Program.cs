@@ -37,6 +37,8 @@ builder.Services.Configure<KlinikAyarlari>(builder.Configuration.GetSection(Klin
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<AktifKullanici>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<RandevuServisi>();
 
 var app = builder.Build();
 
