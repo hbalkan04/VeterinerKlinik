@@ -30,6 +30,24 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+
+    // API isteklerinde giriş sayfasına yönlendirme yerine 401/403 dönülür
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (ApiIstegiMi(context.Request))
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (ApiIstegiMi(context.Request))
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 builder.Services.Configure<KlinikAyarlari>(builder.Configuration.GetSection(KlinikAyarlari.Bolum));
@@ -39,6 +57,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<AktifKullanici>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddScoped<RaporServisi>();
 
 var app = builder.Build();
 
@@ -75,3 +94,5 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
+
+static bool ApiIstegiMi(HttpRequest istek) => istek.Path.StartsWithSegments("/api");

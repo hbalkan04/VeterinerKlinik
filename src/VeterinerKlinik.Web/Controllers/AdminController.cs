@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Web.Data;
 using VeterinerKlinik.Web.Models;
+using VeterinerKlinik.Web.Servisler;
 using VeterinerKlinik.Web.ViewModels;
 
 namespace VeterinerKlinik.Web.Controllers;
@@ -12,10 +13,12 @@ namespace VeterinerKlinik.Web.Controllers;
 public class AdminController : Controller
 {
     private readonly VeterinerKlinikDbContext _db;
+    private readonly RaporServisi _rapor;
 
-    public AdminController(VeterinerKlinikDbContext db)
+    public AdminController(VeterinerKlinikDbContext db, RaporServisi rapor)
     {
         _db = db;
+        _rapor = rapor;
     }
 
     public async Task<IActionResult> Index()
@@ -56,16 +59,8 @@ public class AdminController : Controller
                 .ToListAsync()
         };
 
-        // SQLite decimal toplamayı SQL'de yapamadığı için gruplama bellekte
-        var tamamlananlar = await _db.Randevular
-            .AsNoTracking()
-            .Where(r => r.Durum == RandevuDurumu.Tamamlandi)
-            .Select(r => new { r.Hizmet!.Ad, r.Hizmet.Ucret })
-            .ToListAsync();
-        model.HizmetCirolari = tamamlananlar
-            .GroupBy(r => r.Ad)
-            .Select(g => new HizmetCirosu(g.Key, g.Count(), g.Sum(r => r.Ucret)))
-            .OrderByDescending(h => h.Ciro)
+        model.HizmetCirolari = (await _rapor.HizmetCirolariAsync())
+            .Select(h => new HizmetCirosu(h.Hizmet, h.RandevuSayisi, h.Ciro))
             .ToList();
 
         return View(model);
