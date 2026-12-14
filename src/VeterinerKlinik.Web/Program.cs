@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using VeterinerKlinik.Web.Ayarlar;
 using VeterinerKlinik.Web.Data;
+using VeterinerKlinik.Web.Mcp;
 using VeterinerKlinik.Web.Models;
 using VeterinerKlinik.Web.Servisler;
 
@@ -104,6 +105,12 @@ builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddScoped<RaporServisi>();
 builder.Services.AddSingleton<TokenServisi>();
 
+// MCP sunucusu: Streamable HTTP, oturumsuz (her istek kendi HttpContext'i ve DbContext'i ile çalışır)
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.Stateless = true)
+    .AddAuthorizationFilters()
+    .WithTools<KlinikAraclari>(KlinikAraclari.JsonAyarlari);
+
 var app = builder.Build();
 
 await VeriTohumu.YukleAsync(app.Services);
@@ -138,6 +145,10 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
+// MCP ucu: giriş zorunlu (JWT: Authorization: Bearer <api/hesap/token'dan alınan token>)
+app.MapMcp("/mcp").RequireAuthorization();
+
 app.Run();
 
-static bool ApiIstegiMi(HttpRequest istek) => istek.Path.StartsWithSegments("/api");
+static bool ApiIstegiMi(HttpRequest istek) =>
+    istek.Path.StartsWithSegments("/api") || istek.Path.StartsWithSegments("/mcp");
