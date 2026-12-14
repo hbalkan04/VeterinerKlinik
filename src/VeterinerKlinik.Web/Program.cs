@@ -1,7 +1,11 @@
 using System.Globalization;
+using System.Security.Claims;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using VeterinerKlinik.Web.Ayarlar;
 using VeterinerKlinik.Web.Data;
 using VeterinerKlinik.Web.Models;
@@ -50,14 +54,55 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// Tarayıcı Identity çerezi ile, API/MCP istemcileri JWT (Authorization: Bearer) ile giriş yapar.
+// "Authorization: Bearer" başlığı varsa JWT, yoksa çerez kullanılır.
+const string CerezVeyaJwt = "CerezVeyaJwt";
+var jwtAyarlari = builder.Configuration.GetSection(JwtAyarlari.Bolum).Get<JwtAyarlari>() ?? new JwtAyarlari();
+if (jwtAyarlari.Anahtar.Length < 32)
+    throw new InvalidOperationException("Jwt:Anahtar ayarı en az 32 karakter olmalı.");
+
+builder.Services.Configure<JwtAyarlari>(builder.Configuration.GetSection(JwtAyarlari.Bolum));
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultScheme = CerezVeyaJwt;
+        options.DefaultAuthenticateScheme = CerezVeyaJwt;
+        options.DefaultChallengeScheme = CerezVeyaJwt;
+        options.DefaultForbidScheme = CerezVeyaJwt;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false; // claim adları token'dakiyle aynı kalsın (ClaimTypes.*)
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = jwtAyarlari.Yayinci,
+            ValidAudience = jwtAyarlari.Hedef,
+            IssuerSigningKey = TokenServisi.ImzaAnahtari(jwtAyarlari),
+            NameClaimType = ClaimTypes.Name,
+            RoleClaimType = ClaimTypes.Role
+        };
+    })
+    .AddPolicyScheme(CerezVeyaJwt, "Çerez veya JWT", options =>
+    {
+        options.ForwardDefaultSelector = context =>
+        {
+            string? baslik = context.Request.Headers.Authorization;
+            return baslik?.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) == true
+                ? JwtBearerDefaults.AuthenticationScheme
+                : IdentityConstants.ApplicationScheme;
+        };
+    });
+
 builder.Services.Configure<KlinikAyarlari>(builder.Configuration.GetSection(KlinikAyarlari.Bolum));
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews()
+    // API'de enum'lar sayı yerine ad olarak yazılır: "durum": "Bekliyor"
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<AktifKullanici>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddScoped<RaporServisi>();
+builder.Services.AddSingleton<TokenServisi>();
 
 var app = builder.Build();
 
