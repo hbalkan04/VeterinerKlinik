@@ -29,6 +29,7 @@ builder.Services.AddIdentity<Kullanici, IdentityRole>(options =>
         options.User.RequireUniqueEmail = true;
     })
     .AddEntityFrameworkStores<VeterinerKlinikDbContext>()
+    .AddErrorDescriber<TurkceIdentityHatalari>()
     .AddDefaultTokenProviders();
 
 builder.Services.ConfigureApplicationCookie(options =>
