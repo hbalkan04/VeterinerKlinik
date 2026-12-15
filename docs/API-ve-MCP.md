@@ -79,9 +79,9 @@ Adres: `/mcp` (Streamable HTTP). JWT zorunludur, araçlar token sahibinin adına
 npx @modelcontextprotocol/inspector
 ```
 
-1. Transport Type: **Streamable HTTP**, URL: `http://localhost:5xxx/mcp`
-2. Authentication → Header Name `Authorization`, değer `Bearer <token>` (üye hesabıyla alınan token)
-3. Connect → Tools → List Tools, ardından `hayvanlarimi_listele` ve `randevu_olustur` çalıştırılır.
+1. **Add Servers → Add manually**: Transport `streamable-http`, URL `http://localhost:5xxx/mcp`
+2. Sunucunun **Settings → Custom Headers** kısmına `Authorization: Bearer <token>` (üye hesabıyla alınan token)
+3. Bağlan → **Tools** sekmesinde 7 araç listelenir, `hayvanlarimi_listele` ve `randevu_olustur` çalıştırılır.
 
 Başka üyenin hayvanı için `asi_gecmisi` çağrılırsa araç "Hayvan bulunamadı." hatası döner;
 veteriner token'ı ile `randevu_olustur` yetki hatası verir.
