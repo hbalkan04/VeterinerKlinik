@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -59,8 +60,19 @@ builder.Services.ConfigureApplicationCookie(options =>
 // "Authorization: Bearer" başlığı varsa JWT, yoksa çerez kullanılır.
 const string CerezVeyaJwt = "CerezVeyaJwt";
 var jwtAyarlari = builder.Configuration.GetSection(JwtAyarlari.Bolum).Get<JwtAyarlari>() ?? new JwtAyarlari();
-if (jwtAyarlari.Anahtar.Length < 32)
+// İmza anahtarı depoda tutulmaz: user-secrets (dotnet user-secrets set "Jwt:Anahtar" "...")
+// ya da ortam değişkeni (Jwt__Anahtar) ile verilir. Verilmemişse her açılışta rastgele
+// geçici bir anahtar üretilir; bu durumda uygulama yeniden başlayınca eski token'lar geçersiz olur.
+if (string.IsNullOrWhiteSpace(jwtAyarlari.Anahtar))
+{
+    jwtAyarlari.Anahtar = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
+    builder.Configuration[$"{JwtAyarlari.Bolum}:{nameof(JwtAyarlari.Anahtar)}"] = jwtAyarlari.Anahtar;
+    Console.WriteLine("Uyarı: Jwt:Anahtar ayarlanmamış, geçici bir anahtar üretildi.");
+}
+else if (jwtAyarlari.Anahtar.Length < 32)
+{
     throw new InvalidOperationException("Jwt:Anahtar ayarı en az 32 karakter olmalı.");
+}
 
 builder.Services.Configure<JwtAyarlari>(builder.Configuration.GetSection(JwtAyarlari.Bolum));
 builder.Services.AddAuthentication(options =>

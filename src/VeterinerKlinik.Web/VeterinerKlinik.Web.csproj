@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>VeterinerKlinik.Web</RootNamespace>
+    <UserSecretsId>f83ef28f-a293-49e3-b8ee-affa515ad619</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

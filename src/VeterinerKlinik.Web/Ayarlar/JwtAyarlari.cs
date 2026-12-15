@@ -10,7 +10,8 @@ public class JwtAyarlari
 
     public string Hedef { get; set; } = "VeterinerKlinik";
 
-    // En az 32 karakter. Gerçek ortamda ayar dosyası yerine ortam değişkeninden verilmeli (Jwt__Anahtar).
+    // En az 32 karakter. Depoya konmaz: user-secrets ya da ortam değişkeni (Jwt__Anahtar) ile verilir.
+    // Boş bırakılırsa Program.cs açılışta geçici bir anahtar üretir.
     public string Anahtar { get; set; } = string.Empty;
 
     public int GecerlilikSaat { get; set; } = 8;
