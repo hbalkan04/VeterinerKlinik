@@ -56,7 +56,8 @@
     }
 </div>
 
-@if (yurutebilir && (Model.Durum == RandevuDurumu.Onaylandi || Model.Durum == RandevuDurumu.Tamamlandi))
+@if (yurutebilir && Model.Tarih <= DateTime.Now
+     && (Model.Durum == RandevuDurumu.Onaylandi || Model.Durum == RandevuDurumu.Tamamlandi))
 {
     <div class="card">
         <div class="card-header">Muayene Notu</div>

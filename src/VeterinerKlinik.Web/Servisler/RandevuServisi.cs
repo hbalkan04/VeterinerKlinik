@@ -18,8 +18,11 @@ public record IslemSonucu(bool Basarili, string? Hata = null, Randevu? Randevu =
 // Kimin hangi randevuya erişebileceği (yetki) çağıran tarafta kontrol edilir.
 public class RandevuServisi
 {
-    // Bu durumdaki randevular veterinerin takviminde yer kaplar
+    // Henüz gerçekleşmemiş randevular (iptal edilebilir)
     public static readonly RandevuDurumu[] AktifDurumlar = { RandevuDurumu.Bekliyor, RandevuDurumu.Onaylandi };
+
+    // Bu durumdaki randevular veterinerin takviminde yer kaplar (tamamlanan muayene de o saati doldurmuştur)
+    public static readonly RandevuDurumu[] TakvimDurumlari = { RandevuDurumu.Bekliyor, RandevuDurumu.Onaylandi, RandevuDurumu.Tamamlandi };
 
     private readonly VeterinerKlinikDbContext _db;
     private readonly KlinikAyarlari _klinik;
@@ -98,7 +101,7 @@ public class RandevuServisi
         var gunRandevulari = await _db.Randevular
             .AsNoTracking()
             .Include(r => r.Hizmet)
-            .Where(r => r.Tarih >= gunBasi && r.Tarih < gunSonu && AktifDurumlar.Contains(r.Durum))
+            .Where(r => r.Tarih >= gunBasi && r.Tarih < gunSonu && TakvimDurumlari.Contains(r.Durum))
             .Where(r => r.VeterinerId == veterinerId || (hayvanId != null && r.HayvanId == hayvanId))
             .ToListAsync();
 
@@ -180,6 +183,8 @@ public class RandevuServisi
             return IslemSonucu.Hatali("Randevu bulunamadı.");
         if (randevu.Durum is not (RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi))
             return IslemSonucu.Hatali("Muayene notu sadece onaylanmış randevuya yazılabilir.");
+        if (randevu.Tarih > Simdi)
+            return IslemSonucu.Hatali("Muayene notu randevu saati geldikten sonra yazılabilir.");
 
         randevu.MuayeneNotu = not.Trim();
         randevu.Durum = RandevuDurumu.Tamamlandi;
